@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>规则中心系统 - 测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        .module-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .module-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .module-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .module-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .module-content {
+            padding: 15px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-success {
+            background: #52c41a;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #389e0d;
+        }
+        .btn-warning {
+            background: #faad14;
+            color: white;
+        }
+        .btn-danger {
+            background: #ff4d4f;
+            color: white;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #666;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+            font-family: monospace;
+        }
+        .result-box {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 10px;
+            max-height: 200px;
+            overflow: auto;
+            font-size: 12px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .result-box.error {
+            background: #fff2f0;
+            border-color: #ffccc7;
+        }
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #52c41a;
+        }
+        .status-dot.offline {
+            background: #ff4d4f;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 15px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .json-input {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 规则中心系统测试平台</h1>
+        <p>覆盖「规则配置-解析-匹配-执行-监控」全生命周期</p>
+        <div style="margin-top: 15px;">
+            <a href="/c-client.html" style="color: white; text-decoration: none; padding: 8px 16px; background: rgba(255,255,255,0.2); border-radius: 4px; display: inline-flex; align-items: center; gap: 6px;">
+                🎯 前往C端接口测试 →
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="modules-grid">
+            <!-- 元数据管理模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #e3f2fd;">📊</div>
+                    <div class="module-title">1. 元数据管理</div>
+                </div>
+                <div class="module-content">
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="listMetadata()">查询所有</button>
+                        <button class="btn btn-success" onclick="showCreateMetadata()">创建元数据</button>
+                    </div>
+                    <div id="metadata-create-form" style="display:none;">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <input type="text" id="meta-name" placeholder="如：用户等级">
+                        </div>
+                        <div class="form-group">
+                            <label>编码</label>
+                            <input type="text" id="meta-code" placeholder="如：userLevel">
+                        </div>
+                        <div class="form-group">
+                            <label>分类</label>
+                            <select id="meta-category">
+                                <option value="USER">用户维度</option>
+                                <option value="PRODUCT">商品维度</option>
+                                <option value="ORDER">订单维度</option>
+                                <option value="DEVICE">设备维度</option>
+                                <option value="ACTIVITY">活动维度</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>数据类型</label>
+                            <select id="meta-type">
+                                <option value="STRING">字符串</option>
+                                <option value="INTEGER">整数</option>
+                                <option value="DECIMAL">小数</option>
+                                <option value="BOOLEAN">布尔</option>
+                                <option value="ENUM">枚举</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-success" onclick="createMetadata()">提交创建</button>
+                    </div>
+                    <div id="metadata-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 规则模板管理模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #f3e5f5;">📋</div>
+                    <div class="module-title">2. 规则模板管理</div>
+                </div>
+                <div class="module-content">
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="listTemplates()">查询所有</button>
+                        <button class="btn btn-success" onclick="showCreateTemplate()">创建模板</button>
+                    </div>
+                    <div id="template-create-form" style="display:none;">
+                        <div class="form-group">
+                            <label>模板名称</label>
+                            <input type="text" id="tpl-name" placeholder="如：满减规则模板">
+                        </div>
+                        <div class="form-group">
+                            <label>模板编码</label>
+                            <input type="text" id="tpl-code" placeholder="如：full_reduction_template">
+                        </div>
+                        <div class="form-group">
+                            <label>模板类型</label>
+                            <select id="tpl-type">
+                                <option value="BASIC">基础模板</option>
+                                <option value="CUSTOM">自定义模板</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-success" onclick="createTemplate()">提交创建</button>
+                    </div>
+                    <div id="template-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 规则配置模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #e8f5e9;">⚙️</div>
+                    <div class="module-title">3. 规则配置管理</div>
+                </div>
+                <div class="module-content">
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="listRules()">查询所有</button>
+                        <button class="btn btn-success" onclick="showCreateRule()">创建规则</button>
+                    </div>
+                    <div id="rule-create-form" style="display:none;">
+                        <div class="form-group">
+                            <label>规则名称</label>
+                            <input type="text" id="rule-name" placeholder="如：满200减50">
+                        </div>
+                        <div class="form-group">
+                            <label>规则编码</label>
+                            <input type="text" id="rule-code" placeholder="如：FULL_200_50">
+                        </div>
+                        <div class="form-group">
+                            <label>场景编码</label>
+                            <input type="text" id="rule-scene" placeholder="如：order" value="order">
+                        </div>
+                        <div class="form-group">
+                            <label>优先级</label>
+                            <input type="number" id="rule-priority" value="0">
+                        </div>
+                        <button class="btn btn-success" onclick="createRule()">提交创建</button>
+                    </div>
+                    <div id="rule-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 规则引擎模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #fff3e0;">🚀</div>
+                    <div class="module-title">6. 规则引擎</div>
+                </div>
+                <div class="module-content">
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab(this, 'match')">规则匹配</div>
+                        <div class="tab" onclick="switchTab(this, 'execute')">规则执行</div>
+                    </div>
+                    <div id="match-tab" class="tab-content active">
+                        <div class="form-group">
+                            <label>场景编码</label>
+                            <input type="text" id="match-scene" value="order">
+                        </div>
+                        <div class="form-group">
+                            <label>上下文数据 (JSON)</label>
+                            <textarea id="match-context" class="json-input">{
+  "userId": "12345",
+  "userLevel": "V2",
+  "orderAmount": 300,
+  "productType": "course"
+}</textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="matchRules()">执行匹配</button>
+                    </div>
+                    <div id="execute-tab" class="tab-content">
+                        <div class="form-group">
+                            <label>场景编码</label>
+                            <input type="text" id="execute-scene" value="order">
+                        </div>
+                        <div class="form-group">
+                            <label>上下文数据 (JSON)</label>
+                            <textarea id="execute-context" class="json-input">{
+  "userId": "12345",
+  "userLevel": "V2",
+  "orderAmount": 300,
+  "productType": "course",
+  "sceneCode": "order"
+}</textarea>
+                        </div>
+                        <button class="btn btn-success" onclick="executeRules()">执行规则</button>
+                    </div>
+                    <div id="engine-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 版本管理模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #fce4ec;">📦</div>
+                    <div class="module-title">4. 版本管理</div>
+                </div>
+                <div class="module-content">
+                    <div class="form-group">
+                        <label>规则ID</label>
+                        <input type="number" id="version-rule-id" placeholder="输入规则ID">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="listVersions()">查询版本</button>
+                        <button class="btn btn-warning" onclick="showRollback()">版本回滚</button>
+                    </div>
+                    <div id="rollback-form" style="display:none;">
+                        <div class="form-group">
+                            <label>回滚到版本号</label>
+                            <input type="number" id="rollback-version" placeholder="输入版本号">
+                        </div>
+                        <div class="form-group">
+                            <label>操作人</label>
+                            <input type="text" id="rollback-operator" value="admin">
+                        </div>
+                        <div class="form-group">
+                            <label>回滚原因</label>
+                            <input type="text" id="rollback-reason" placeholder="输入回滚原因">
+                        </div>
+                        <button class="btn btn-danger" onclick="rollbackVersion()">确认回滚</button>
+                    </div>
+                    <div id="version-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 灰度发布模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #e0f2f1;">🎯</div>
+                    <div class="module-title">5. 灰度发布</div>
+                </div>
+                <div class="module-content">
+                    <div class="form-group">
+                        <label>规则ID</label>
+                        <input type="number" id="gray-rule-id" placeholder="输入规则ID">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="listGrayReleases()">查询灰度</button>
+                        <button class="btn btn-success" onclick="showCreateGray()">创建灰度</button>
+                    </div>
+                    <div id="gray-create-form" style="display:none;">
+                        <div class="form-group">
+                            <label>灰度名称</label>
+                            <input type="text" id="gray-name" placeholder="如：新规则灰度">
+                        </div>
+                        <div class="form-group">
+                            <label>灰度比例 (%)</label>
+                            <input type="number" id="gray-percentage" value="10" min="0" max="100">
+                        </div>
+                        <button class="btn btn-success" onclick="createGrayRelease()">提交创建</button>
+                    </div>
+                    <div id="gray-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 权限管理模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #fff8e1;">🔐</div>
+                    <div class="module-title">7. 权限管理</div>
+                </div>
+                <div class="module-content">
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="listRoles()">查询角色</button>
+                        <button class="btn btn-primary" onclick="listPermissions()">查询权限</button>
+                    </div>
+                    <div class="form-group">
+                        <label>用户ID</label>
+                        <input type="text" id="perm-user-id" placeholder="输入用户ID" value="user001">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="getUserRoles()">查询用户角色</button>
+                        <button class="btn btn-success" onclick="getUserPermissions()">查询用户权限</button>
+                    </div>
+                    <div id="permission-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 监控日志模块 -->
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-icon" style="background: #f3e5f5;">📈</div>
+                    <div class="module-title">8. 监控日志</div>
+                </div>
+                <div class="module-content">
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="getRuleStatistics()">规则统计</button>
+                        <button class="btn btn-primary" onclick="getExecutionStatistics()">执行统计</button>
+                        <button class="btn btn-primary" onclick="getExceptionStatistics()">异常统计</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="listOperationLogs()">操作日志</button>
+                        <button class="btn btn-success" onclick="listExecutionLogs()">执行日志</button>
+                        <button class="btn btn-danger" onclick="listUnhandledExceptions()">未处理异常</button>
+                    </div>
+                    <div id="monitor-result" class="result-box" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-indicator">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">系统就绪</span>
+        </div>
+        <div>API Base: <code>/api</code> | 点击按钮测试各模块功能</div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // 通用请求函数
+        async function request(url, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Id': 'admin',
+                    'X-Username': '管理员'
+                }
+            };
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            try {
+                const response = await fetch(API_BASE + url, options);
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                return { code: 500, message: error.message };
+            }
+        }
+
+        // 显示结果
+        function showResult(elementId, data, isError = false) {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.className = 'result-box' + (isError ? ' error' : '');
+            el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        }
+
+        // 切换显示表单
+        function toggleForm(formId) {
+            const form = document.getElementById(formId);
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 切换Tab
+        function switchTab(el, tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // ========== 元数据管理 ==========
+        function showCreateMetadata() {
+            toggleForm('metadata-create-form');
+        }
+
+        async function listMetadata() {
+            const result = await request('/metadata');
+            showResult('metadata-result', result);
+        }
+
+        async function createMetadata() {
+            const data = {
+                name: document.getElementById('meta-name').value,
+                code: document.getElementById('meta-code').value,
+                category: document.getElementById('meta-category').value,
+                dataType: document.getElementById('meta-type').value,
+                required: true
+            };
+            const result = await request('/metadata', 'POST', data);
+            showResult('metadata-result', result, result.code !== 200);
+            if (result.code === 200) {
+                document.getElementById('metadata-create-form').style.display = 'none';
+            }
+        }
+
+        // ========== 规则模板 ==========
+        function showCreateTemplate() {
+            toggleForm('template-create-form');
+        }
+
+        async function listTemplates() {
+            const result = await request('/template');
+            showResult('template-result', result);
+        }
+
+        async function createTemplate() {
+            const data = {
+                name: document.getElementById('tpl-name').value,
+                code: document.getElementById('tpl-code').value,
+                templateType: document.getElementById('tpl-type').value,
+                status: true
+            };
+            const result = await request('/template', 'POST', data);
+            showResult('template-result', result, result.code !== 200);
+            if (result.code === 200) {
+                document.getElementById('template-create-form').style.display = 'none';
+            }
+        }
+
+        // ========== 规则配置 ==========
+        function showCreateRule() {
+            toggleForm('rule-create-form');
+        }
+
+        async function listRules() {
+            const result = await request('/rule');
+            showResult('rule-result', result);
+        }
+
+        async function createRule() {
+            const data = {
+                name: document.getElementById('rule-name').value,
+                code: document.getElementById('rule-code').value,
+                sceneCode: document.getElementById('rule-scene').value,
+                priority: parseInt(document.getElementById('rule-priority').value)
+            };
+            const result = await request('/rule', 'POST', data);
+            showResult('rule-result', result, result.code !== 200);
+            if (result.code === 200) {
+                document.getElementById('rule-create-form').style.display = 'none';
+            }
+        }
+
+        // ========== 规则引擎 ==========
+        async function matchRules() {
+            const scene = document.getElementById('match-scene').value;
+            const context = JSON.parse(document.getElementById('match-context').value);
+            const result = await request(`/engine/match/${scene}`, 'POST', context);
+            showResult('engine-result', result, result.code !== 200);
+        }
+
+        async function executeRules() {
+            const scene = document.getElementById('execute-scene').value;
+            const context = JSON.parse(document.getElementById('execute-context').value);
+            const result = await request(`/engine/execute/${scene}`, 'POST', context);
+            showResult('engine-result', result, result.code !== 200);
+        }
+
+        // ========== 版本管理 ==========
+        function showRollback() {
+            toggleForm('rollback-form');
+        }
+
+        async function listVersions() {
+            const ruleId = document.getElementById('version-rule-id').value;
+            if (!ruleId) {
+                showResult('version-result', '请输入规则ID', true);
+                return;
+            }
+            const result = await request(`/version/rule/${ruleId}`);
+            showResult('version-result', result);
+        }
+
+        async function rollbackVersion() {
+            const ruleId = document.getElementById('version-rule-id').value;
+            const data = {
+                versionNumber: parseInt(document.getElementById('rollback-version').value),
+                operator: document.getElementById('rollback-operator').value,
+                reason: document.getElementById('rollback-reason').value
+            };
+            const result = await request(`/version/rule/${ruleId}/rollback`, 'POST', data);
+            showResult('version-result', result, result.code !== 200);
+        }
+
+        // ========== 灰度发布 ==========
+        function showCreateGray() {
+            toggleForm('gray-create-form');
+        }
+
+        async function listGrayReleases() {
+            const ruleId = document.getElementById('gray-rule-id').value;
+            if (!ruleId) {
+                showResult('gray-result', '请输入规则ID', true);
+                return;
+            }
+            const result = await request(`/gray/rule/${ruleId}`);
+            showResult('gray-result', result);
+        }
+
+        async function createGrayRelease() {
+            const ruleId = document.getElementById('gray-rule-id').value;
+            const data = {
+                rule: { id: parseInt(ruleId) },
+                grayName: document.getElementById('gray-name').value,
+                percentage: parseInt(document.getElementById('gray-percentage').value)
+            };
+            const result = await request('/gray', 'POST', data);
+            showResult('gray-result', result, result.code !== 200);
+        }
+
+        // ========== 权限管理 ==========
+        async function listRoles() {
+            const result = await request('/permission/role');
+            showResult('permission-result', result);
+        }
+
+        async function listPermissions() {
+            const result = await request('/permission/permission');
+            showResult('permission-result', result);
+        }
+
+        async function getUserRoles() {
+            const userId = document.getElementById('perm-user-id').value;
+            const result = await request(`/permission/user/${userId}/roles`);
+            showResult('permission-result', result);
+        }
+
+        async function getUserPermissions() {
+            const userId = document.getElementById('perm-user-id').value;
+            const result = await request(`/permission/user/${userId}/permissions`);
+            showResult('permission-result', result);
+        }
+
+        // ========== 监控日志 ==========
+        async function getRuleStatistics() {
+            const result = await request('/monitor/statistics/rule');
+            showResult('monitor-result', result);
+        }
+
+        async function getExecutionStatistics() {
+            const result = await request('/monitor/statistics/execution');
+            showResult('monitor-result', result);
+        }
+
+        async function getExceptionStatistics() {
+            const result = await request('/monitor/statistics/exception');
+            showResult('monitor-result', result);
+        }
+
+        async function listOperationLogs() {
+            const result = await request('/monitor/logs/operation');
+            showResult('monitor-result', result);
+        }
+
+        async function listExecutionLogs() {
+            const result = await request('/monitor/logs/execution');
+            showResult('monitor-result', result);
+        }
+
+        async function listUnhandledExceptions() {
+            const result = await request('/monitor/logs/exception/unhandled');
+            showResult('monitor-result', result);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查系统状态
+            fetch(API_BASE + '/metadata')
+                .then(() => {
+                    document.getElementById('status-dot').classList.remove('offline');
+                    document.getElementById('status-text').textContent = '系统运行中';
+                })
+                .catch(() => {
+                    document.getElementById('status-dot').classList.add('offline');
+                    document.getElementById('status-text').textContent = '系统离线';
+                });
+        });
+    </script>
+</body>
+</html>

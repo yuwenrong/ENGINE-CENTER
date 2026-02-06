@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>规则中心 - C端接口测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .test-panel {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .test-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .card-header {
+            background: #f8f9fa;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+            color: white;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(82, 196, 26, 0.4);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .preset-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .tag {
+            padding: 6px 12px;
+            background: #f0f2f5;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tag:hover {
+            background: #e6f7ff;
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .result-section {
+            margin-top: 20px;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .result-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .result-time {
+            font-size: 12px;
+            color: #999;
+        }
+        .result-box {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 8px;
+            padding: 16px;
+            max-height: 400px;
+            overflow: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .result-box.error {
+            background: #fff2f0;
+            border-color: #ffccc7;
+        }
+        .result-box.empty {
+            background: #f5f5f5;
+            border-color: #d9d9d9;
+            color: #999;
+        }
+        .scene-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .scene-item {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .scene-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .scene-item.active {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+        .scene-item .icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        .scene-item .name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .metric-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .metric-card.success {
+            background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+        }
+        .metric-card.warning {
+            background: linear-gradient(135deg, #faad14 0%, #d48806 100%);
+        }
+        .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .history-list {
+            max-height: 300px;
+            overflow: auto;
+        }
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .history-item:hover {
+            background: #f5f5f5;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-scene {
+            font-weight: 500;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .history-time {
+            font-size: 11px;
+            color: #999;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .badge-success {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+        .badge-error {
+            background: #fff2f0;
+            color: #ff4d4f;
+            border: 1px solid #ffccc7;
+        }
+        .nav-back {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+        .nav-back:hover {
+            opacity: 1;
+        }
+        .header-content {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="/" class="nav-back">← 返回管理端</a>
+            <h1>🎯 C端规则引擎测试</h1>
+            <p>模拟真实业务场景，测试规则匹配与执行</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="test-panel">
+            <!-- 左侧：请求配置 -->
+            <div class="left-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <span>📋</span>
+                        <span>请求配置</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- 场景选择 -->
+                        <div class="form-group">
+                            <label>选择业务场景</label>
+                            <div class="scene-selector">
+                                <div class="scene-item active" data-scene="order" onclick="selectScene(this)">
+                                    <div class="icon">🛒</div>
+                                    <div class="name">订单优惠</div>
+                                </div>
+                                <div class="scene-item" data-scene="activity" onclick="selectScene(this)">
+                                    <div class="icon">🎉</div>
+                                    <div class="name">活动营销</div>
+                                </div>
+                                <div class="scene-item" data-scene="member" onclick="selectScene(this)">
+                                    <div class="icon">👤</div>
+                                    <div class="name">会员权益</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 快捷预设 -->
+                        <div class="form-group">
+                            <label>快捷预设数据</label>
+                            <div class="preset-tags">
+                                <span class="tag" onclick="loadPreset('newUser')">🆕 新用户</span>
+                                <span class="tag" onclick="loadPreset('vipUser')">👑 VIP用户</span>
+                                <span class="tag" onclick="loadPreset('highOrder')">💰 大额订单</span>
+                                <span class="tag" onclick="loadPreset('normalUser')">👤 普通用户</span>
+                            </div>
+                        </div>
+
+                        <!-- 请求数据 -->
+                        <div class="form-group">
+                            <label>请求上下文 (JSON)</label>
+                            <textarea id="request-data" placeholder="输入请求参数...">{
+  "userId": "U123456",
+  "userLevel": "V1",
+  "orderAmount": 150.00,
+  "productType": "electronics",
+  "deviceType": "APP",
+  "isNewUser": true,
+  "registerDays": 3
+}</textarea>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="matchRules()">
+                                🔍 规则匹配
+                            </button>
+                            <button class="btn btn-success" onclick="executeRules()">
+                                ⚡ 执行规则
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 历史记录 -->
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <span>🕐</span>
+                        <span>测试历史</span>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div class="history-list" id="history-list">
+                            <div style="padding: 20px; text-align: center; color: #999; font-size: 13px;">
+                                暂无测试记录
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：结果展示 -->
+            <div class="right-panel">
+                <!-- 执行指标 -->
+                <div class="card" id="metrics-card" style="display: none;">
+                    <div class="card-header">
+                        <span>📊</span>
+                        <span>执行指标</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-cards">
+                            <div class="metric-card">
+                                <div class="metric-value" id="matched-count">0</div>
+                                <div class="metric-label">匹配规则数</div>
+                            </div>
+                            <div class="metric-card success">
+                                <div class="metric-value" id="success-count">0</div>
+                                <div class="metric-label">执行成功</div>
+                            </div>
+                            <div class="metric-card warning">
+                                <div class="metric-value" id="exec-time">0ms</div>
+                                <div class="metric-label">执行耗时</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 执行结果 -->
+                <div class="card">
+                    <div class="card-header">
+                        <span>📤</span>
+                        <span>执行结果</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-section">
+                            <div class="result-header">
+                                <span class="result-title">响应数据</span>
+                                <span class="result-time" id="result-time"></span>
+                            </div>
+                            <div class="result-box empty" id="result-box">
+                                点击左侧按钮执行测试，结果将显示在这里...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/engine';
+        let currentScene = 'order';
+        let requestHistory = [];
+
+        // 预设数据
+        const presets = {
+            newUser: {
+                userId: "U" + Date.now(),
+                userLevel: "V0",
+                orderAmount: 99.00,
+                productType: "course",
+                deviceType: "APP",
+                isNewUser: true,
+                registerDays: 1
+            },
+            vipUser: {
+                userId: "U888888",
+                userLevel: "V3",
+                orderAmount: 2000.00,
+                productType: "electronics",
+                deviceType: "APP",
+                isNewUser: false,
+                registerDays: 365,
+                points: 10000
+            },
+            highOrder: {
+                userId: "U666666",
+                userLevel: "V2",
+                orderAmount: 5000.00,
+                productType: "electronics",
+                deviceType: "WEB",
+                isNewUser: false,
+                registerDays: 180
+            },
+            normalUser: {
+                userId: "U123456",
+                userLevel: "V1",
+                orderAmount: 150.00,
+                productType: "clothing",
+                deviceType: "MINIAPP",
+                isNewUser: false,
+                registerDays: 30
+            }
+        };
+
+        // 选择场景
+        function selectScene(el) {
+            document.querySelectorAll('.scene-item').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+            currentScene = el.dataset.scene;
+        }
+
+        // 加载预设
+        function loadPreset(presetName) {
+            const data = presets[presetName];
+            if (data) {
+                document.getElementById('request-data').value = JSON.stringify(data, null, 2);
+            }
+        }
+
+        // 显示结果
+        function showResult(data, isError = false) {
+            const box = document.getElementById('result-box');
+            const time = document.getElementById('result-time');
+            
+            box.className = 'result-box' + (isError ? ' error' : '');
+            box.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+            time.textContent = new Date().toLocaleTimeString();
+        }
+
+        // 更新指标
+        function updateMetrics(matched, success, time) {
+            document.getElementById('metrics-card').style.display = 'block';
+            document.getElementById('matched-count').textContent = matched;
+            document.getElementById('success-count').textContent = success;
+            document.getElementById('exec-time').textContent = time + 'ms';
+        }
+
+        // 添加到历史
+        function addToHistory(type, scene, success) {
+            const history = {
+                type,
+                scene,
+                success,
+                time: new Date().toLocaleTimeString()
+            };
+            requestHistory.unshift(history);
+            if (requestHistory.length > 10) requestHistory.pop();
+            renderHistory();
+        }
+
+        // 渲染历史
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (requestHistory.length === 0) {
+                list.innerHTML = '<div style="padding: 20px; text-align: center; color: #999; font-size: 13px;">暂无测试记录</div>';
+                return;
+            }
+            
+            list.innerHTML = requestHistory.map((item, index) => `
+                <div class="history-item" onclick="loadHistory(${index})">
+                    <div class="history-scene">
+                        ${item.type === 'match' ? '🔍' : '⚡'} ${getSceneName(item.scene)}
+                        <span class="badge ${item.success ? 'badge-success' : 'badge-error'}" style="float: right;">
+                            ${item.success ? '成功' : '失败'}
+                        </span>
+                    </div>
+                    <div class="history-time">${item.time}</div>
+                </div>
+            `).join('');
+        }
+
+        function getSceneName(scene) {
+            const names = { order: '订单优惠', activity: '活动营销', member: '会员权益' };
+            return names[scene] || scene;
+        }
+
+        function loadHistory(index) {
+            // 可以加载历史请求数据
+            console.log('Load history:', requestHistory[index]);
+        }
+
+        // API请求
+        async function request(url, data) {
+            const startTime = Date.now();
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                const execTime = Date.now() - startTime;
+                return { result, execTime };
+            } catch (error) {
+                return { error: error.message, execTime: Date.now() - startTime };
+            }
+        }
+
+        // 规则匹配
+        async function matchRules() {
+            let context;
+            try {
+                context = JSON.parse(document.getElementById('request-data').value);
+            } catch (e) {
+                showResult('JSON格式错误: ' + e.message, true);
+                return;
+            }
+
+            showResult('请求中...');
+            const { result, execTime, error } = await request(`${API_BASE}/match/${currentScene}`, context);
+            
+            if (error) {
+                showResult('请求失败: ' + error, true);
+                addToHistory('match', currentScene, false);
+                return;
+            }
+
+            showResult(result);
+            addToHistory('match', currentScene, result.code === 200);
+            
+            if (result.code === 200 && result.data) {
+                updateMetrics(result.data.length, result.data.length, execTime);
+            }
+        }
+
+        // 规则执行
+        async function executeRules() {
+            let context;
+            try {
+                context = JSON.parse(document.getElementById('request-data').value);
+                context.sceneCode = currentScene;
+            } catch (e) {
+                showResult('JSON格式错误: ' + e.message, true);
+                return;
+            }
+
+            showResult('请求中...');
+            const { result, execTime, error } = await request(`${API_BASE}/execute/${currentScene}`, context);
+            
+            if (error) {
+                showResult('请求失败: ' + error, true);
+                addToHistory('execute', currentScene, false);
+                return;
+            }
+
+            showResult(result);
+            addToHistory('execute', currentScene, result.code === 200);
+            
+            if (result.code === 200 && result.data) {
+                const successCount = result.data.filter(r => r.success).length;
+                updateMetrics(result.data.length, successCount, execTime);
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载默认预设
+            loadPreset('newUser');
+        });
+    </script>
+</body>
+</html>
